@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growth Mindset Bamboozle Quiz</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(-45deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+    color: #222;
+  }
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  h1 {
+    color: #fff;
+    text-shadow: 2px 2px 5px #000;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    max-width: 600px;
+    margin: 30px auto;
+  }
+  .question-btn {
+    background-color: #fff;
+    border: none;
+    padding: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  .question-btn:hover {
+    background-color: #1dd1a1;
+    color: #fff;
+  }
+  .question-box {
+    display: none;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 500px;
+    margin: 20px auto;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  }
+  .answers button {
+    display: block;
+    margin: 10px auto;
+    padding: 10px 15px;
+    width: 80%;
+    border: none;
+    border-radius: 8px;
+    background-color: #48dbfb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .answers button:hover {
+    background-color: #0abde3;
+  }
+  .scoreboard {
+    margin-top: 20px;
+    color: white;
+    font-size: 18px;
+  }
+  .finish-btn {
+    margin-top: 30px;
+    background-color: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.3s;
+  }
+  .finish-btn:hover {
+    background-color: #ee5253;
+  }
+</style>
+</head>
+<body>
+<h1>Growth Mindset Bamboozle Quiz</h1>
+<div class="board" id="board"></div>
+<div class="question-box" id="questionBox">
+  <h2 id="questionText"></h2>
+  <div class="answers" id="answers"></div>
+</div>
+<div class="scoreboard">
+  <p>Group 1 Score: <span id="group1Score">0</span></p>
+  <p>Group 2 Score: <span id="group2Score">0</span></p>
+  <p>Current Turn: <span id="turn">Group 1</span></p>
+</div>
+<button class="finish-btn" onclick="finishGame()">Finish & Show Winner</button>
+
+<script>
+const questions = [
+  { q: "What does a growth mindset mean?", a: ["Believing you can improve with effort", "Thinking you're born smart or not", "Avoiding challenges", "Giving up easily"], correct: 0 },
+  { q: "What should you do when you make a mistake?", a: ["Learn from it", "Ignore it", "Give up", "Blame someone else"], correct: 0 },
+  { q: "Which phrase shows a growth mindset?", a: ["I can’t do this yet", "I’m just bad at it", "This is too hard", "Why bother?"], correct: 0 },
+  { q: "What helps your brain grow?", a: ["Learning new things", "Doing nothing", "Avoiding practice", "Complaining"], correct: 0 },
+  { q: "What is effort for?", a: ["To help you improve", "To waste time", "To show off", "To look busy"], correct: 0 },
+  { q: "If something is difficult, you should...", a: ["Keep trying", "Quit", "Cry", "Blame others"], correct: 0 },
+  { q: "What happens when you learn from feedback?", a: ["You get better", "You fail", "You get worse", "You ignore it"], correct: 0 },
+  { q: "A growth mindset person says:", a: ["I’ll try a different way", "I’ll never be good", "I can’t", "This is boring"], correct: 0 },
+  { q: "Why is it good to make mistakes?", a: ["You learn from them", "It’s embarrassing", "It means you fail", "You should quit"], correct: 0 },
+  { q: "What’s the best way to face a challenge?", a: ["With effort and positivity", "By giving up", "By avoiding it", "By blaming others"], correct: 0 },
+  { q: "What happens to your brain when you practice?", a: ["It grows stronger", "It gets tired", "It stops learning", "Nothing changes"], correct: 0 },
+  { q: "A fixed mindset person says:", a: ["I’ll never get better", "I can learn anything", "Practice helps", "Mistakes help me grow"], correct: 0 },
+  { q: "What helps you stay motivated?", a: ["Believing you can improve", "Quitting early", "Ignoring effort", "Avoiding hard work"], correct: 0 },
+  { q: "When someone else succeeds, you should:", a: ["Learn from them", "Be jealous", "Ignore them", "Give up"], correct: 0 },
+  { q: "Having a growth mindset means:", a: ["You believe in your ability to grow", "You can’t change", "You are born smart or not", "Effort doesn’t matter"], correct: 0 }
+];
+
+let group1Score = 0;
+let group2Score = 0;
+let currentTurn = 1;
+
+const board = document.getElementById('board');
+const questionBox = document.getElementById('questionBox');
+const questionText = document.getElementById('questionText');
+const answersDiv = document.getElementById('answers');
+
+questions.forEach((q, i) => {
+  const btn = document.createElement('button');
+  btn.textContent = i + 1;
+  btn.className = 'question-btn';
+  btn.onclick = () => showQuestion(i, btn);
+  board.appendChild(btn);
+});
+
+function showQuestion(index, btn) {
+  const q = questions[index];
+  questionText.textContent = q.q;
+  answersDiv.innerHTML = '';
+  questionBox.style.display = 'block';
+  q.a.forEach((ans, i) => {
+    const answerBtn = document.createElement('button');
+    answerBtn.textContent = ans;
+    answerBtn.onclick = () => checkAnswer(i === q.correct, btn);
+    answersDiv.appendChild(answerBtn);
+  });
+}
+
+function checkAnswer(isCorrect, btn) {
+  if (isCorrect) {
+    if (currentTurn === 1) group1Score += 10; else group2Score += 10;
+    alert('Correct! Great growth mindset!');
+  } else {
+    alert('Incorrect. Try to learn from mistakes!');
+  }
+  btn.disabled = true;
+  questionBox.style.display = 'none';
+  currentTurn = currentTurn === 1 ? 2 : 1;
+  document.getElementById('group1Score').textContent = group1Score;
+  document.getElementById('group2Score').textContent = group2Score;
+  document.getElementById('turn').textContent = `Group ${currentTurn}`;
+}
+
+function finishGame() {
+  let winner = '';
+  if (group1Score > group2Score) winner = 'Group 1 Wins! 🏆';
+  else if (group2Score > group1Score) winner = 'Group 2 Wins! 🏆';
+  else winner = 'It’s a tie! Great teamwork!';
+  alert(`Game Over!\n${winner}`);
+}
+</script>
+</body>
+</html>
